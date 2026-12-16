@@ -27,3 +27,5 @@ The A5 CAD and preview retain previous provisional full-travel/footprint assumpt
 [Ver.2 X-only workspace](docs/index.html) is the default; [Ver.1 full XY](docs/ver1.html) remains selectable. See [Ver.2 layout notes](docs/ver2.md). The original SCAD layout is unchanged; this is a separate design study.
 
 [Ver.2 GT2 X-only alternative](docs/ver2-gt2.html) ([layout notes](docs/ver2-gt2.md)) is also selectable; no decision to replace the screw drive yet.
+
+[CoreXY layout study](docs/corexy.html) ([notes](docs/corexy.md)): both NEMA17 motors recessed under the deck, two belt planes and coplanar guide axes; compare against both Ver.2 variants. No mechanical decision frozen.
