@@ -35,3 +35,6 @@ The A5 CAD and preview retain previous provisional full-travel/footprint assumpt
 [Ver.3 V-Slot](docs/ver3.html) ([layout notes](docs/ver3.md)) uses uncut donor 2020 extrusions, V-wheels and an inset board. See [corrected donor parts list](docs/donor-inventory.md); older model dimensions are historical assumptions.
 
 Ver.3 now includes [two-pen passive tool change](docs/ver3-toolchange.md), T1/T2 M6 and a [two-color demo](examples/gcode/two-pen.nc). Simulated only; no real tool-changing firmware yet.
+
+## Physical prototype MVP #1
+[Build baseline and acceptance gates](docs/mvp-1.md): right-side two-pen dock, inset bed, 200 ×140 mm drawing area, 36 mm X reserve. New proposal; existing Ver.3 visualization still shows earlier rear dock and is not fabrication CAD.
