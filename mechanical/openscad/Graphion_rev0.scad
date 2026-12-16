@@ -1,5 +1,5 @@
 /* GRAPHION Rev.0 - parametric layout / fit-test parts
-   Units mm. All dimensions provisional until measured on donor CNC3018.
+   Units mm. A5 canvas revision; donor dimensions still provisional. Do not cut rods or screws.
    Select part in Customizer. Assembly is a layout, not a production STL.
    X along width, Y from rear toward front, Z up from base underside.
 */
@@ -31,7 +31,9 @@ ymax=min(y_rod_start+rod_y-end_support-y_head_len/2-2,y_screw_start+screw_y-nut_
 xc=(xmin+xmax)/2; yc=(ymin+ymax)/2;
 base_x0=side_pocket_x-5; base_x1=rod_x+25; base_y0=-5; base_y1=y_rod_start+rod_y+15;
 base_w=base_x1-base_x0; base_l=base_y1-base_y0;
-paper_x=(xmin+xmax)/2+pen_offset-297/2; paper_y=(ymin+ymax)/2-210/2;
+// A5 landscape, independent of the full uncut donor-axis travel.
+paper_w=210; paper_h=148; bed_margin=10;
+paper_x=(xmin+xmax)/2+pen_offset-paper_w/2; paper_y=(ymin+ymax)/2-paper_h/2;
 $fn=48;
 echo("Travel X,Y mm",xmax-xmin,ymax-ymin);
 echo("Base W,L mm",base_w,base_l);
@@ -57,9 +59,9 @@ module motor_x(){color("#373d42")translate([-motor_body,x_screw_y-motor_face/2,a
 module motor_y(){color("#373d42")translate([xc-motor_face/2,y_motor_face-motor_body,axis_z-motor_face/2])cube([motor_face,motor_body,motor_face]);color("#267ab0")translate([xc,y_motor_face+7,axis_z])cy(24,19);}
 module assembly(){
  color("#777e80")translate([base_x0,base_y0,0])cube([base_w,base_l,base_t]);
- for(x=[paper_x-5,paper_x+145,paper_x+292]) color("#8299a6")translate([x,paper_y-5,base_t])cube([10,220,bed_z-bed_t-base_t]);
- color("#c8c4b1")translate([paper_x-5,paper_y-5,bed_z-bed_t])cube([307,220,bed_t]);
- color("#f7f6e9")translate([paper_x,paper_y,bed_z])cube([297,210,.22]);
+ for(x=[paper_x-bed_margin,paper_x+paper_w/2-5,paper_x+paper_w+bed_margin-10]) color("#8299a6")translate([x,paper_y-bed_margin,base_t])cube([10,paper_h+2*bed_margin,bed_z-bed_t-base_t]);
+ color("#c8c4b1")translate([paper_x-bed_margin,paper_y-bed_margin,bed_z-bed_t])cube([paper_w+2*bed_margin,paper_h+2*bed_margin,bed_t]);
+ color("#f7f6e9")translate([paper_x,paper_y,bed_z])cube([paper_w,paper_h,.22]);
  for(y=[x_y0,x_y1]){color("#c3c9cc")translate([rod_x/2,y,axis_z])cx(rod_x,rod_d);for(x=[end_support/2,rod_x-end_support/2]) color("#a1a8ac")translate([x,y,axis_z])shaft_block();}
  motor_x(); color("#a5a9ab")translate([x_screw_start+screw_x/2,x_screw_y,axis_z])cx(screw_x,screw_d);
  color("#8299a6")translate([xc,0,x_plate_top-x_plate_t])x_plate();

@@ -1,5 +1,4 @@
 # Woodpecker GRBL
-Target GRBL 1.1 (verify hardware/bootloader first). Stock three-axis homing needs XY-only compile-time configuration. Do not enable homing until switches are installed and tested. No firmware binary supplied.
-For 200 full steps/rev, 16 microsteps and 8 mm screw lead: 400 steps/mm. These are assumptions; verify jumpers and lead.
-Suggested initial trial: $100=400, $101=400, $110=1200, $111=1200, $120=100, $121=100, $22=0, $32=0, $30=1000, $31=0. Do not blindly apply: read and save existing settings and validate direction, current, limits.
-M3 S1000 = pen down, M5 = pen up through auxiliary servo controller. M6 is not supported by stock GRBL; future sender must intercept Tn M6, wait for Idle, execute verified dock macros, and resume. No real-machine tool-change implementation yet.
+User confirmed installed GRBL 1.1g. Keep it for initial jog and drawing. No RC-servo GRBL fork; C3 drives SG90 from verified spindle logic signal. Standard three-axis homing may require XY-only compile-time configuration later. Do not enable homing until switches and config are validated.
+Backup startup, $I, $$ before changes. For 200 full steps/rev, 16 microsteps and 8 mm lead: 400 steps/mm (provisional). Suggested trial values $100=400, $101=400, $110=1200, $111=1200, $120=100, $121=100, $22=0, $32=0, $30=1000, $31=0. Do not blindly apply; measure actual lead, current, travel and direction.
+M3 S1000 pen down, M5 pen up; initial G4 P0.3 after changes, tune empirically. Verify synchronization with C3 and servo lag. M6 unsupported in stock GRBL; future sender intercepts and waits for Idle before verified docking macros. No firmware binary or hardware validation.

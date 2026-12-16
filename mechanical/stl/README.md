@@ -1,2 +1,2 @@
 # STL export
-Use OpenSCAD Customizer part selector. First export fit_coupon and verify against actual shafts. Other parts are provisional layout/fit models; do not treat as production parts. Binary STL not included in this commit.
+Use OpenSCAD Customizer part selector. Export fit_coupon only after measuring actual rods; check fit. A5 canvas revision retains provisional full uncut donor geometry. Resolve the Y clamp/nut interference and remaining mechanical blockers before full printing. Binary STL not included; no verified new render or manufacturing validation.

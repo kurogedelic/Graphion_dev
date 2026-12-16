@@ -1,16 +1,24 @@
 # Graphion
-HP 9862A inspired low-profile flatbed pen plotter. Private development repository.
+HP 9862A inspired low-profile A5 flatbed pen plotter. Private development repository.
 
-## Current status — Rev.0
-CNC3018 donor parts, independent XY lead-screw drive, two NEMA17 motors, fixed paper, PLA fittings, concealed electronics. Skeleton prototype first. No belt purchase yet.
+## Current decisions — Rev.0 A5 (2026-12-16)
+- A5 landscape, 210 x 148 mm; target usable drawing area >= 200 x 140 mm.
+- Reuse CNC3018 donor parts, NEMA17 x2, XY lead screws. **Never cut donor rods or lead screws.** Keep the footprint as compact as the actual uncut hardware permits; A4 is not required.
+- Skeleton first; PLA joints, metal rods/aluminum reinforcement, flat board and taped paper. Target height around 50 mm excluding pen; not a verified dimension.
+- Woodpecker with existing GRBL 1.1g + ESP32-C3 over bidirectional UART. C3 handles Web UI, G-code sender, SG90 via verified spindle logic input. No Mega2560, OLED, POT, GPIO expander or SD card.
+- Use existing point 88 pens; single pen first, passive magnetic tool rack later, manually recap after the session.
+- Existing power supplies, independent physical emergency stop, final electronics hidden under base. No planned electronics purchases.
 
+## Documents and code
 - [Mechanical design](docs/design.md)
 - [Hardware and wiring](docs/hardware.md)
 - [BOM / inventory](docs/bom.md)
+- [Measurement sheet](docs/measurements.md)
 - [Test plan](docs/test-plan.md)
-- [OpenSCAD layout and parts](mechanical/openscad/Graphion_rev0.scad)
-- [Browser motion simulator](docs/index.html) — download/open locally, no server required.
-- [GRBL configuration](firmware/woodpecker/README.md)
+- [OpenSCAD A5 layout](mechanical/openscad/Graphion_rev0.scad)
+- [Offline A5 motion simulator](docs/index.html) — download/open locally.
+- [GRBL settings](firmware/woodpecker/README.md)
+- [C3 architecture](firmware/esp32c3/README.md)
 - [Example G-code](examples/gcode/square.nc)
 
-Dimensions are provisional. The CAD is a layout and fit-test model, not manufacturing-ready. Do not print the full set until the donor dimensions and clearances are verified. No live machine control from the simulator.
+The A5 CAD and preview retain previous provisional full-travel/footprint assumptions pending measurement. Not manufacturing-ready; no verified hardware tests or live browser machine control yet. GitHub Pages is not enabled.

@@ -1,2 +1,2 @@
-# Planned auxiliary controller
-Read verified logic-level spindle state and drive servo; later OLED/buttons/encoder. Independent 5 V supply, common signal ground. Pen state and reset behavior must be validated. No firmware yet.
+# Deprecated plan
+Mega2560 Pro is not used in Graphion Rev.0 A5. Woodpecker + ESP32-C3 only. This note replaces the old proposal to avoid confusion.

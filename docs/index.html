@@ -2,11 +2,11 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Graphion / Motion Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#181b1d;--panel:#252a2c;--line:#464f50;--ink:#e6e8df;--muted:#a5ada7;--green:#a8d7a0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}main{max-width:1220px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}h1{font-size:30px;letter-spacing:.16em;margin:0}small,p{color:var(--muted)}h2{font-size:14px;font-weight:600;letter-spacing:.08em;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}.stack{display:grid;gap:16px;align-content:start}svg{width:100%;height:auto;display:block}label{display:flex;align-items:center;gap:10px;margin:10px 0}input[type=range]{flex:1;min-width:0;accent-color:var(--green)}input[type=number]{width:75px}output{font:13px ui-monospace,monospace;width:68px;text-align:right}button,input,textarea{font:inherit;color:var(--ink);background:#1c2224;border:1px solid #596262;border-radius:4px;padding:8px}button{cursor:pointer}button:hover{border-color:var(--green)}button.primary{background:var(--green);color:#182318;border-color:var(--green)}.buttons{display:flex;flex-wrap:wrap;gap:7px}textarea{width:100%;min-height:230px;font:12px/1.55 ui-monospace,monospace;resize:vertical}pre{white-space:pre-wrap;font:12px ui-monospace,monospace;color:var(--green);min-height:38px;margin-bottom:0}.muted{color:var(--muted);font-size:12px}.readout{font:14px ui-monospace,monospace;color:var(--green);padding:10px;background:#171e1b;border-radius:4px;margin:10px 0}footer{margin-top:15px;color:var(--muted);font-size:12px}@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}h1{font-size:22px}}
-</style></head><body><main><header><div><h1>GRAPHION</h1><small>REV.0 / MOTION LAB</small></div><small>OFFLINE SIMULATION · mm</small></header>
-<div class="layout"><div class="stack"><section class="panel"><h2>TOP VIEW / FIXED PAPER</h2><svg id="top" viewBox="-115 -18 515 482" aria-label="XY機構上面"></svg><div class="readout" id="readout"></div><p class="muted">青：可動部　灰：金属軸　緑：描画可能範囲。原点は暫定可動範囲の左奥。紙は固定。</p></section><section class="panel"><h2>SIDE VIEW / HEIGHT ENVELOPE</h2><svg id="side" viewBox="0 0 460 112"></svg><p class="muted">CADの高さ寸法を示す模式図。ペンとヘッドの突出は許容。</p></section></div>
+</style></head><body><main><header><div><h1>GRAPHION</h1><small>REV.0 / A5 MOTION LAB</small></div><small>OFFLINE SIMULATION · mm</small></header>
+<div class="layout"><div class="stack"><section class="panel"><h2>TOP VIEW / FIXED PAPER</h2><svg id="top" viewBox="-115 -18 515 482" aria-label="XY機構上面"></svg><div class="readout" id="readout"></div><p class="muted">青：可動部　灰：金属軸　破線：仮の機械可動範囲　緑：A5推奨描画範囲。原点は機械可動範囲の左奥。紙は固定。シャフトは無切断。</p></section><section class="panel"><h2>SIDE VIEW / HEIGHT ENVELOPE</h2><svg id="side" viewBox="0 0 460 112"></svg><p class="muted">CADの高さ寸法を示す模式図。ペンとヘッドの突出は許容。</p></section></div>
 <div class="stack"><section class="panel"><h2>JOG / MANUAL</h2><label>X <input id="x" type="range" min="0" max="258" step=".1" value="129"><output id="xo"></output></label><label>Y <input id="y" type="range" min="0" max="210" step=".1" value="105"><output id="yo"></output></label><div class="buttons"><button id="home">HOME</button><button id="pen">PEN UP / DOWN</button><button id="clear">CLEAR TRACE</button></div><label>再生倍率 <input id="speed" type="range" min="1" max="30" value="6"><output id="so"></output></label></section>
-<section class="panel"><h2>G-CODE / SIMULATOR</h2><textarea id="code" spellcheck="false"></textarea><div class="buttons"><button class="primary" id="run">RUN FROM START</button><button id="pause">PAUSE / RESUME</button><button id="demo">LOAD DEMO</button></div><pre id="status" role="status"></pre><p class="muted">G21, G90/G91, G0/G1, G4 P, M3/M5, M2/M30 の限定対応。円弧・Z・工具交換・座標系変更は未対応。範囲外指令は実行前に拒否する。</p></section></div></div>
-<footer>Graphion Rev.0 · Nominal CAD geometry only. No serial, USB or network machine control. Not a collision or structural analysis.</footer></main>
+<section class="panel"><h2>G-CODE / SIMULATOR</h2><textarea id="code" spellcheck="false"></textarea><div class="buttons"><button class="primary" id="run">RUN FROM START</button><button id="pause">PAUSE / RESUME</button><button id="demo">LOAD DEMO</button></div><pre id="status" role="status"></pre><p class="muted">G21, G90/G91, G0/G1, G4 P, M3/M5, M2/M30 の限定対応。円弧・Z・工具交換・座標系変更は未対応。機械可動範囲外指令は実行前に拒否する。A5用紙外での描画は現状警告・制限されない。</p></section></div></div>
+<footer>Graphion Rev.0 · A5 canvas; full uncut donor layout retained. Nominal CAD geometry only. No serial, USB or network machine control. Not a collision or structural analysis.</footer></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), XMAX=258,YMAX=210;
@@ -15,9 +15,9 @@ const fmt=n=>n.toFixed(1), rect=(x,y,w,h,fill,stroke="none",rx=0)=>'<rect x="'+x
 function draw(){
  const ax=51+x,py=182+y,px=ax+39;
  let s=rect(-105,-5,490,458,"#31393b","#68716d",4)+rect(-100,165,105,145,"#263c36","#537b68",3)+label(-94,182,"ELECTRONICS BAY");
- s+=rect(65.5,177,307,220,"#6e736e")+rect(70.5,182,297,210,"#eeeade","#a2a499");
- s+=rect(90,182,258,210,"none","#608e62")+label(95,194,"258 × 210","#547453");
- s+=line(90,182,348,182,"#608e62",1,'stroke-dasharray="3 3"');
+ s+=rect(104,203,230,168,"#6e736e")+rect(114,213,210,148,"#eeeade","#a2a499");
+ s+=rect(90,182,258,210,"none","#84918b").replace("/>",' stroke-dasharray="4 3"/>')+label(94,194,"TRAVEL 258 × 210");
+ s+=rect(119,217,200,140,"none","#608e62")+label(123,230,"A5 / 200 × 140","#547453");
  for(const t of trace)s+=line(90+t[0],182+t[1],90+t[2],182+t[3],"#303b39",.65);
  for(const yy of [20,80]){s+=line(0,yy,360,yy,"#b4c0c3",10);s+=rect(0,yy-9,12,18,"#637174")+rect(348,yy-9,12,18,"#637174");}
  s+=line(14,50,334,50,"#a08c64",8,'stroke-dasharray="2 2"')+rect(-40,29,40,42,"#485158","#899597",2)+label(-37,26,"X MOTOR");
@@ -28,7 +28,7 @@ function draw(){
  s+=line(ax,154,ax,404,"#a08c64",8,'stroke-dasharray="2 2"')+rect(ax-28,148,56,12,"#577b90")+rect(ax-28,426,56,12,"#577b90");
  s+=line(0,438,360,438,"#899597",4)+circle(ax,436,8,"#434e50");
  s+=rect(ax-36.5,py-20,73,40,"#577b90","#91b1c2",3)+rect(ax+31,py-10,16,20,"#354b58","#9eb0b9",2)+circle(px,py,4,down?"#d26e52":"#c9b66e");
- s+=label(13,12,"X GUIDE")+label(ax+28,152,"Y GUIDE")+label(75,410,"A4 297 × 210")+label(8,450,"FRONT SUPPORT");
+ s+=label(13,12,"X GUIDE")+label(ax+28,152,"Y GUIDE")+label(114,381,"A5 210 × 148")+label(8,450,"FRONT SUPPORT");
  $("top").innerHTML=s;
  $("side").innerHTML=rect(12,87,430,3,"#899597")+rect(25,42,42,42,"#485158","#8e9b9e",2)+label(27,37,"NEMA17")+line(67,63,425,63,"#afbdc0",10)+rect(95,50.5,330,25,"none","#577b90")+rect(95,81,330,3,"#d5d0bd")+rect(255,47,24,32,"#577b90")+line(267,down?63:59,267,down?81:77,"#d2b369",5)+line(12,42,442,42,"#a8d7a0",1,'stroke-dasharray="4 3"')+label(320,37,"MOTOR TOP Z45")+label(325,100,"BASE Z0")+label(99,79,"BED Z9");
  $("x").value=x;$("y").value=y;$("xo").value=fmt(x);$("yo").value=fmt(y);$("so").value=$("speed").value+"×";
@@ -39,7 +39,7 @@ function stop(){running=false;paused=false;queue=[];active=null;index=0;}
 function manual(){stop();$("status").textContent="Manual jog";}
 $("x").oninput=()=>{manual();move(+$("x").value,y);draw()};$("y").oninput=()=>{manual();move(x,+$("y").value);draw()};
 $("home").onclick=()=>{manual();down=false;move(0,0);draw()};$("pen").onclick=()=>{manual();down=!down;draw()};$("clear").onclick=()=>{trace=[];draw()};$("speed").oninput=draw;
-const demo="G21\nG90\nM5\nG0 X25 Y25\nM3 S1000\nG4 P0.2\nG1 X233 Y25 F1200\nG1 X233 Y185\nG1 X25 Y185\nG1 X25 Y25\nM5\nG0 X129 Y30\nM3 S1000\nG1 X215 Y105\nG1 X129 Y180\nG1 X43 Y105\nG1 X129 Y30\nM5\nG0 X0 Y0\nM2";
+const demo="G21\nG90\nM5\nG0 X40 Y45\nM3 S1000\nG4 P0.3\nG1 X218 Y45 F1200\nG1 X218 Y165\nG1 X40 Y165\nG1 X40 Y45\nM5\nG4 P0.3\nG0 X129 Y50\nM3 S1000\nG4 P0.3\nG1 X210 Y105\nG1 X129 Y160\nG1 X48 Y105\nG1 X129 Y50\nM5\nG4 P0.3\nG0 X0 Y0\nM2";
 function parse(src){
  let q=[],cx=0,cy=0,absolute=true,feed=1200,motion=0;
  for(const [i,raw] of src.split(/\r?\n/).entries()){
