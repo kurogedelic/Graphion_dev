@@ -22,3 +22,6 @@ HP 9862A inspired low-profile A5 flatbed pen plotter. Private development reposi
 - [Example G-code](examples/gcode/square.nc)
 
 The A5 CAD and preview retain previous provisional full-travel/footprint assumptions pending measurement. Not manufacturing-ready; no verified hardware tests or live browser machine control yet. GitHub Pages is not enabled.
+
+## Mechanism study Ver.2
+[Ver.2 X-only workspace](docs/index.html) is the default; [Ver.1 full XY](docs/ver1.html) remains selectable. See [Ver.2 layout notes](docs/ver2.md). The original SCAD layout is unchanged; this is a separate design study.
