@@ -19,7 +19,7 @@ See [donor parts-list record](donor-inventory.md). Inspect the recovered parts a
 | Original 5–8 mm coupler | 2 if correct fit |
 | NEMA17 and A4988 | 2 each, third motor remains available for other projects |
 | Woodpecker, original suitable DC supply | 1 each |
-| ESP32-C3, SG90, suitable existing 5 V supply | 1 each, added after XY works |
+| DOIT ESP32-DevKit-V1, SG90, suitable existing 5 V supply | 1 each, added after XY works |
 | Flat work surface, paper, tape, printer filament, fasteners, wire, existing pen | use on hand |
 | Independent emergency stop and safe wiring | verify on hand; powered tests blocked if unavailable |
 
@@ -38,17 +38,19 @@ Frame outer skeleton 320 ×270 mm: two 320 mm front/rear profiles with 230 mm pr
 2. Bench assemble one X rod on two SK08 and a reused or printed LM08UU clamp. Test by hand. Add second X rod and align. Use a small printed fit coupon before all brackets.
 3. Assemble a single X screw/motor/nut set. With motor disconnected, turn screw by hand through intended travel, inspect axial play and all collisions. Then connect stock controller and perform 10 mm low-speed jog after safety checks. Keep Y unpowered.
 4. Install moving spine and Y rods, screw, motor, adjustable bearing plate. Repeat manual travel checks and single-axis jog. Mark safe physical limits. Start with a dry 100 mm square only if clearance and travel are established.
-5. Fix paper on tabletop, install manual floating pen and draw one 100 mm square without automatic lift. Then add C3/SG90, run a two-separated-shapes test (no connecting mark), and try 200 ×140 mm only if physically available.
+5. Fix paper on tabletop, install manual floating pen and draw one 100 mm square without automatic lift. Then add ESP32/SG90, run a two-separated-shapes test (no connecting mark), and try 200 ×140 mm only if physically available.
 6. Record actual measured safe X/Y stroke, screw lead, reversal backlash, squareness, repeatability, pen lift, and controller settings. The measurements inform MVP #1, not the final MVP #1 geometry.
 
 ## Controls, safety and test gates
-Start using Woodpecker over USB with an existing GRBL sender or terminal; ESP32-C3 is not a prerequisite for first axis motion. Save $I and $$ before changing anything. Do not bypass a GRBL alarm or use an unsupported homing sequence; verify limit switches and actual XY-only homing behavior before enabling it. Establish a known work origin and physically safe envelope. Use [hardware notes](hardware.md) for rated supply, independent NC emergency stop, common ground, UART level compatibility and verified spindle logic (never motor power to C3). Do not connect energized motors. The physical E-stop must work before powered motion; if parts are missing, only unpowered checks are allowed until resolved.
+Start using Woodpecker over USB with an existing GRBL sender or terminal; DOIT ESP32-DevKit-V1 is not a prerequisite for first axis motion. Save $I and $$ before changing anything. Do not bypass a GRBL alarm or use an unsupported homing sequence; verify limit switches and actual XY-only homing behavior before enabling it. Establish a known work origin and physically safe envelope. Use [hardware notes](hardware.md) for rated supply, independent NC emergency stop, common ground, UART level compatibility and direct SG90 PWM (never motor power to ESP32). Do not connect energized motors. The physical E-stop must work before powered motion; if parts are missing, only unpowered checks are allowed until resolved.
 
 - Compute steps/mm from actual motor step angle, actual driver microsteps and measured screw lead: 360 / step angle × microsteps / lead. For 1.8° and 16 microsteps, a 2 mm lead is 1600 steps/mm, 8 mm lead is 400 steps/mm. These are examples, not donor settings. Check $100/$101 and verify with a ruler/caliper before long motion. Keep initial feed ~120 mm/min and acceleration conservative; increase only after tests.
 - [10 mm relative dry test](../examples/gcode/mvp0-jog10.nc) and [100 mm dry square](../examples/gcode/mvp0-square100.nc) are separate manually initiated tests. Both require the entire positive XY envelope to be physically clear with pen removed and known origin; no automatic homing, spindle or servo commands. Start with jog10, verify distance/direction, then square100.
 - Gate 0A: one X axis travels 10 mm and returns without binding, direction/scale correct.
 - Gate 0B: both axes can dry-run 100 mm square and return; record 10 return cycles and diagonal error (target ≤0.5 mm spread and ≤1 mm diagonal difference, provisional).
 - Gate 0C: draw one square, then two separated shapes with servo-controlled lift, no connecting line or missed steps; evaluate actual A5 coverage. Verify safe stop and recovery.
-- Gate 0D (optional desktop-only work while mechanical parts are being prepared): C3/SG90 servo sweep and verified M3/M5 logic interface; one isolated pen cartridge/fork fixture using existing filament and magnets only if already available. No automatic swap requirement for MVP #0.
+- Gate 0D (optional desktop-only work while mechanical parts are being prepared): ESP32/SG90 servo sweep and M3/M5 dispatch with GRBL Idle barrier; one isolated pen cartridge/fork fixture using existing filament and magnets only if already available. No automatic swap requirement for MVP #0.
 
 No firmware, CAD or physical measurements are claimed by this document. A 3D model can be updated after actual mounting dimensions are measured. No purchased parts planned; safety-critical missing hardware or unusable donor parts are blockers, not permission to improvise an unsafe substitute. 
+
+Controller pin allocation: [DOIT ESP32](../firmware/esp32/README.md). USB direct to Woodpecker remains the first axis test; attach ESP32 UART only after verifying voltage and avoiding USB serial-driver contention. Optional pen-present and pen-up switches may be tested during MVP #0 if the mechanical mounts are ready.

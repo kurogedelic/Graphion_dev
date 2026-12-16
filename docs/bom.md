@@ -9,7 +9,7 @@
 | Small radial ball bearing | 1–2 | reuse for front support roller if available |
 | Aluminum extrusion, T-nuts, bolts | as needed | recover donor |
 | Woodpecker / A4988 | 1 / 3 on hand | GRBL 1.1g installed; verify driver arrangement |
-| ESP32-C3 | 1 | existing |
+| DOIT ESP32-DevKit-V1 | 1 | existing; selected controller |
 | SG90 | 1 | existing |
 | STABILO point 88 | existing assortment | single pen first; retain original caps |
 | Limit switches | 2 | existing ESE22MH4XDK or donor |

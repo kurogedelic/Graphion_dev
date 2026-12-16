@@ -4,7 +4,7 @@ Status: design proposal for a physical prototype, not fabrication CAD. Supersede
 
 ## Scope
 - Fixed A5 paper (210 ×148); central 200 ×140 mm drawing area, two colors, automatic passive exchange, manual loading/uncapping.
-- Uncut 2020 skeleton 320 ×270, fixed X NEMA17, moving Y NEMA17, independent GT2, SG90, Woodpecker/GRBL and ESP32-C3. No aluminum table, lead screw, round shaft, extra motor, enclosure, automatic caps or new controller.
+- Uncut 2020 skeleton 320 ×270, fixed X NEMA17, moving Y NEMA17, independent GT2, SG90, Woodpecker/GRBL and DOIT ESP32-DevKit-V1. No aluminum table, lead screw, round shaft, extra motor, enclosure, automatic caps or new controller.
 - Prioritize assembling and measuring real hardware over low-profile claims. One pen before two; no need to buy new motors before testing.
 
 ## Nominal geometry (mm)
@@ -69,11 +69,13 @@ Old rear dock obstructs the gantry. New rack is fixed outside right rail with tw
 Gate D is independent of A–C and can be tested on a desk before buying all drive parts. If carriage yaw/drag exceeds gate B, consider a synchronized second X belt with shaft; do not buy that before testing. Stop and inspect whenever an interference occurs.
 
 ## BOM — provisional
-Reuse: 2020 ×5, L brackets, NEMA17 ×2, Woodpecker/A4988, supply, ESP32-C3, SG90, available switches/fasteners/wire, existing pens. Four 270 mm profiles remain spare.
+Reuse: 2020 ×5, L brackets, NEMA17 ×2, Woodpecker/A4988, supply, DOIT ESP32-DevKit-V1, SG90, available switches/fasteners/wire, existing pens. Four 270 mm profiles remain spare.
 New only if not on hand: one compatible V-wheel and eccentric spacer for fit test; then total 9 wheels, 3 eccentric and 6 fixed axle assemblies; GT2 6 mm open belt ~1.2 m or more including clamp allowances; 20T drive pulleys ×2, matching idlers ×2; M5/T-nut hardware, 3 mm flat board, small brackets, two magnet/steel target sets, two cartridges, two fork docks, springs and a tool-presence sensor. PLA/PETG printed prototype plates; add metal reinforcement if deflection is excessive. Measure before ordering.
 
 ## Controls
-Stock GRBL runs independent XY. 20T GT2/1.8°/16 microstep gives nominal 80 steps/mm only if actual step angle and driver jumpers match. Limit switches, physical NC emergency stop and safe servo supply must be verified. ESP32-C3 intercepts T1/T2 M6 and never sends M6 directly to stock GRBL. Pen up, wait Idle, verified machine-coordinate dock sequence, check tool state, restore work XY. On stop, reset/rehome and explicitly verify tool inventory; no blind resume. Drawing commands limited to 200 ×140, X reserve only internal change commands. Actual firmware is not implemented. Current browser simulation is not evidence of mechanical feasibility.
+Stock GRBL runs independent XY. 20T GT2/1.8°/16 microstep gives nominal 80 steps/mm only if actual step angle and driver jumpers match. Limit switches, physical NC emergency stop and safe servo supply must be verified. DOIT ESP32-DevKit-V1 intercepts T1/T2 M6 and never sends M6 directly to stock GRBL. Pen up, wait Idle, verified machine-coordinate dock sequence, check tool state, restore work XY. On stop, reset/rehome and explicitly verify tool inventory; no blind resume. Drawing commands limited to 200 ×140, X reserve only internal change commands. Actual firmware is not implemented. Current browser simulation is not evidence of mechanical feasibility.
 
 ## Next work
 Measure donor frame, actual V groove, motor body/shaft, pen diameter and switches. Build one wheel carriage and one independent cartridge/dock fixture. Update the 3D model from measured mounts and run continuous collision checks, including underside, parked tools, servo and cables, before making all printed parts.
+
+Controller: [DOIT ESP32 pin allocation](../firmware/esp32/README.md). Tool-present, pen-up and both rack occupancy inputs are reserved; verify their mechanical engagement, polarity, debounce and failure handling before enabling unattended tool exchange.
