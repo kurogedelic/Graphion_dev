@@ -31,3 +31,5 @@ The A5 CAD and preview retain previous provisional full-travel/footprint assumpt
 [CoreXY layout study](docs/corexy.html) ([notes](docs/corexy.md)): both NEMA17 motors recessed under the deck, two belt planes and coplanar guide axes; compare against both Ver.2 variants. No mechanical decision frozen.
 
 [Ver.2 XY GT2](docs/ver2-xy.html) ([notes](docs/ver2-xy.md)): independent belts, fixed X motor and moving Y motor under a common rear channel, coplanar shafts, three uncut rods. Candidate for further development; other layouts preserved.
+
+[Ver.3 V-Slot](docs/ver3.html) ([layout notes](docs/ver3.md)) uses uncut donor 2020 extrusions, V-wheels and an inset board. See [corrected donor parts list](docs/donor-inventory.md); older model dimensions are historical assumptions.

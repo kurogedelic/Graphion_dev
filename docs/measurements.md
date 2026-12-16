@@ -23,3 +23,5 @@ All fields blank until measured. Units mm unless noted. Keep donor rods and scre
 | Actual full safe XY travel | |
 
 Take a top-down layout photo with A5 paper, uncut rods, screws, motors and a ruler before selecting the base. Measure lead by moving a nut one complete turn, not just thread pitch. Do not infer dimensions from photos.
+
+Supplied 3018 parts-list dimensions: [donor inventory](donor-inventory.md). These are not direct measurements; prior Ø10 assumptions are superseded by listed Ø8/LM08UU for future design.
