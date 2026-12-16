@@ -7,10 +7,10 @@ function layout(params){
  q.front=10;q.rear=q.frame_y-10;q.gantry_bottom=25;q.gantry_z=35;
  q.pitch_r=40/(2*Math.PI);q.belt_width=6;q.belt_thickness=1.5;
  q.x_drive=22;q.x_idler=q.frame_x-22;q.x_belt_y=q.frame_y+40;q.x_belt_z=30;q.x_face=18;
- q.y_motor_x=-36;q.y_drive=42;q.y_idler=q.gantry_len-20;q.y_belt_z=52;q.y_face=40;
- q.pen_offset=34;q.xmin=40;q.xmax=q.frame_x-60;q.ymin=78;q.ymax=q.y_idler-20;
- q.travelX=q.xmax-q.xmin;q.travelY=q.ymax-q.ymin;
- q.paper_x=(q.xmin+q.xmax)/2+q.pen_offset-105;q.paper_y=(q.ymin+q.ymax)/2-74;
+ q.y_motor_x=-36;q.y_drive=42;q.y_idler=q.gantry_len-2;q.y_belt_z=52;q.y_face=40;
+ q.pen_offset=34;q.xmin=40;q.xmax=q.frame_x-60;q.ymin=78;q.draw_ymax=230;q.ymax=244;q.dock_y=244;q.approach_y=226;q.dock1_x=140;q.dock2_x=230;q.release_dx=24;
+ q.travelX=q.xmax-q.xmin;q.travelY=q.draw_ymax-q.ymin;q.motionY=q.ymax-q.ymin;
+ q.paper_x=(q.xmin+q.xmax)/2+q.pen_offset-105;q.paper_y=(q.ymin+q.draw_ymax)/2-74;
  q.board_x=20;q.board_y=65;q.board_w=q.frame_x-40;q.board_l=q.frame_y-100;
  q.belt_length=2*(q.x_idler-q.x_drive)+40;q.y_belt_length=2*(q.y_idler-q.y_drive)+40;
  q.motor_bottom=q.x_face-q.motor_body;q.pocket_bottom=Math.min(0,q.motor_bottom-4,q.y_face-q.motor_body-4);
@@ -18,7 +18,7 @@ function layout(params){
  q.base_y0=Math.min(0,q.front-q.wheel_offset-q.wheel_d/2-2);q.base_y1=q.x_belt_y+26;
  q.base_w=q.base_x1-q.base_x0;q.base_l=q.base_y1-q.base_y0;
  q.structure_top=57;
- if(!Object.values(q).every(Number.isFinite)||q.frame_x!==320||q.frame_side!==230||q.gantry_len!==270||q.motor_body<15||q.motor_body>75||q.wheel_d<14||q.wheel_d>17||q.travelX<200||q.travelY<140||q.paper_x<q.board_x||q.paper_x+210>q.board_x+q.board_w||q.paper_y<q.board_y||q.paper_y+148>q.board_y+q.board_l||q.y_drive+21>=q.board_y||q.x_belt_y-23<=q.rear+q.wheel_offset+q.wheel_d/2)throw Error("invalid Ver.3 layout");
+ if(!Object.values(q).every(Number.isFinite)||q.frame_x!==320||q.frame_side!==230||q.gantry_len!==270||q.motor_body<15||q.motor_body>75||q.wheel_d<14||q.wheel_d>17||q.travelX<200||q.travelY<140||q.paper_x<q.board_x||q.paper_x+210>q.board_x+q.board_w||q.paper_y<q.board_y||q.paper_y+148>q.board_y+q.board_l||q.y_drive+21>=q.board_y||q.x_belt_y-23<=q.rear+q.wheel_offset+q.wheel_d/2||q.dock_y+4.5>=q.frame_y-20||q.dock_y-7<=q.paper_y+148||q.dock_y-q.approach_y<=15||q.dock_y+q.wheel_spacing>=q.gantry_len||q.y_idler-q.dock_y<23||q.dock1_x-q.pen_offset-q.release_dx<q.xmin||q.dock2_x-q.pen_offset>q.xmax)throw Error("invalid Ver.3 layout");
  return q;
 }
 function create(host,callbacks){
@@ -28,8 +28,8 @@ function create(host,callbacks){
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,0.1,6000);
  scene.add(new T.HemisphereLight(0xffffff,0x777c85,2));const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-200,-300,800);scene.add(light);const fill=new T.DirectionalLight(0xffffff,.7);fill.position.set(400,300,200);scene.add(fill);
  const materials={base:new T.MeshStandardMaterial({color:0x969a9c,roughness:.8}),paper:new T.MeshStandardMaterial({color:0xf7f4e9,roughness:1}),bed:new T.MeshStandardMaterial({color:0x777e81}),metal:new T.MeshStandardMaterial({color:0xbcc5cc,metalness:.6,roughness:.28}),motor:new T.MeshStandardMaterial({color:0x30353b,roughness:.7}),pla:new T.MeshStandardMaterial({color:0x62839b,roughness:.65}),brass:new T.MeshStandardMaterial({color:0xb39159,metalness:.5,roughness:.38}),pcb:new T.MeshStandardMaterial({color:0x30614a}),black:new T.MeshStandardMaterial({color:0x22272b}),servo:new T.MeshStandardMaterial({color:0x254f86}),pen:new T.MeshStandardMaterial({color:0xe5ad3f}),white:new T.MeshStandardMaterial({color:0xffffff})};
- let drivePulley,idlerPulley,yDrivePulley,yIdlerPulley;let p,root,xCar,yCar,penLift,baseGroup,electronics,traceLine,traceRef,traceCount=-1,selected=null,outline=null,view="iso",theta=-.72,phi=.87,zoom=1,center=new T.Vector3(),drag=null,disposed=false,visibleBase=true,visibleElectronics=true;
- materials.beltY=new T.MeshStandardMaterial({color:0x424950,roughness:.85});
+ let drivePulley,idlerPulley,yDrivePulley,yIdlerPulley,tools3d=[];let p,root,xCar,yCar,penLift,baseGroup,electronics,traceLine,traceRef,traceCount=-1,selected=null,outline=null,view="iso",theta=-.72,phi=.87,zoom=1,center=new T.Vector3(),drag=null,disposed=false,visibleBase=true,visibleElectronics=true;
+ materials.beltY=new T.MeshStandardMaterial({color:0x424950,roughness:.85});materials.ink1=new T.MeshStandardMaterial({color:0x34373a});materials.ink2=new T.MeshStandardMaterial({color:0xb33e3b});
  const ray=new T.Raycaster(), ndc=new T.Vector2();
  const v=(x,y,z)=>new T.Vector3(x,y,z);
  function group(parent,name,detail){const g=new T.Group();if(name)g.userData={name,detail};parent.add(g);return g}
@@ -147,22 +147,46 @@ function create(host,callbacks){
  const bx=p.y_motor_x+p.pitch_r;
  box(yc,(-24+bx)/2,0,50,Math.abs(bx+24)+6,14,3,"pla");
  for(const s of [-1,1])box(yc,bx+s*2.5,0,p.y_belt_z,3,16,8,"pla");
- // Floating pen envelope and compact SG90 envelope on the opposite side of the belt.
- box(yCar,29,0,48,10,14,4,"pla");
- penLift=group(yCar,"pen","Ø9 × 90 mm · floating pen envelope");
- cyl(penLift,p.pen_offset,0,p.bed_z+47,9,86,"z","pen");const tip=mesh(penLift,new T.ConeGeometry(3,4,16),"black",p.pen_offset,0,p.bed_z+2);tip.rotation.x=-Math.PI/2;
- ring(yCar,p.pen_offset,0,50,15,9,8,"z","black");
- const sg=group(yCar,"servo","SG90 · nominal body 23 × 12 × 24 mm; linkage not modeled");
+ // Side-open magnetic holder: unlike the former closed ring, it can leave a tool in a rack.
+ const holder=group(yCar,"toolHolder","Side-open magnetic receiver · provisional 2-point locating face");
+ box(holder,22.5,0,50,5,16,18,"pla");
+ for(const zz of [45,55]){box(holder,25.2,0,zz,.4,7,5,"metal");}
+ const sg=group(yCar,"servo","SG90 · nominal body; lift cam and compliant pen travel require prototype");
  box(sg,13,-19,39,23,12,24,"servo");cyl(sg,19,-19,52,7,3,"z","metal");
- electronics=group(root);
- traceLine=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x272a2d}));root.add(traceLine);traceRef=null;traceCount=-1;root.updateMatrixWorld(true);baseGroup.visible=visibleBase;reset(view);return p;
+ // Rack slots open toward the paper (-Y); collar constrains X and Z independently
+ // of the magnetic coupling at Z50. Tool is parked without any automatic cap.
+ const rack=group(root,"toolRack","2 passive fork docks · 90 mm pitch · collar Z68");
+ for(const [id,xx] of [[1,p.dock1_x],[2,p.dock2_x]]){
+  const dock=group(rack,"toolDock","T"+id+" · open towards -Y");
+  box(dock,xx,p.frame_y-10,25,22,16,10,"pla");
+  box(dock,xx,p.frame_y-7,47,12,8,40,"pla");
+  box(dock,xx,p.dock_y+11,68,24,12,3,"pla");
+  for(const side of [-1,1])box(dock,xx+side*8,p.dock_y+1,68,5,16,3,"pla");
+ }
+ function cartridge(id){
+  const g=group(root,"cartridge","T"+id+" · Ø9 pen + collar + magnetic side tab");
+  const ink=id===1?"ink1":"ink2";
+  // Two flanges form a groove for the 3 mm thick stationary fork.
+  ring(g,0,0,65.5,15,9.5,1.5,"pla");ring(g,0,0,70.5,15,9.5,1.5,"pla");ring(g,0,0,68,10.5,9.5,3.5,"pla");
+  ring(g,0,0,50,13,9.5,14,"pla");
+  box(g,-7,0,50,2,12,16,"pla");
+  for(const zz of [45,55])box(g,-8.1,0,zz,1,7,5,"metal");
+  const pen=group(g,"pen","T"+id+" · nominal Ø9 × 90 mm; floating");
+  cyl(pen,0,0,p.bed_z+47,9,86,"z","pen");box(pen,0,0,p.bed_z+89,8,8,3,ink);
+  const tip=mesh(pen,new T.ConeGeometry(3,4,16),ink,0,0,p.bed_z+2);tip.rotation.x=-Math.PI/2;
+  return {g,pen,id,xx:id===1?p.dock1_x:p.dock2_x};
+ }
+ tools3d=[cartridge(1),cartridge(2)];penLift=null;
+  electronics=group(root);
+ traceLine=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({vertexColors:true}));root.add(traceLine);traceRef=null;traceCount=-1;root.updateMatrixWorld(true);baseGroup.visible=visibleBase;reset(view);return p;
  }
   function reset(which="iso"){view=which;center.set((p.base_x0+p.base_x1)/2,(p.base_y0+p.base_y1)/2,(p.pocket_bottom+p.structure_top)/2);zoom=1;if(which==="iso"){theta=-.72;phi=.87}else if(which==="front"){theta=Math.PI/2;phi=Math.PI/2}else if(which==="side"){theta=0;phi=Math.PI/2}else{theta=-Math.PI/2;phi=.00001}render()}
  function render(){if(disposed||!p||host.hidden)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const fit=Math.max(p.base_w,p.base_l)*.72/zoom,a=w/h;camera.left=-fit*Math.max(a,1);camera.right=-camera.left;camera.top=fit*Math.max(1/a,1);camera.bottom=-camera.top;camera.up.set(0,0,1);if(phi<.001)camera.up.set(0,-1,0);camera.position.copy(center).add(v(Math.cos(theta)*Math.sin(phi),Math.sin(theta)*Math.sin(phi),Math.cos(phi)).multiplyScalar(1000));camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld();if(outline&&selected)outline.update();renderer.render(scene,camera)}
- function update(x,y,down,trace){
- if(!p)return;xCar.position.x=p.xmin+x;yCar.position.y=p.ymin+y;penLift.position.z=down?0:5;
+ function update(x,y,down,trace,tool=1){
+ if(!p)return;xCar.position.x=p.xmin+x;yCar.position.y=p.ymin+y;
+ for(const o of tools3d){const attached=o.id===tool;o.g.position.set(attached?p.xmin+x+p.pen_offset:o.xx,attached?p.ymin+y:p.dock_y,0);o.pen.position.z=attached&&!down?5:0;}
  const ax=x/p.pitch_r,ay=y/p.pitch_r;drivePulley.rotation.z=ax;idlerPulley.rotation.z=ax;yDrivePulley.rotation.z=ay;yIdlerPulley.rotation.z=ay;
- if(traceRef!==trace||traceCount!==trace.length||trace.length===25000){const arr=new Float32Array(trace.length*6);let i=0;for(const s of trace){arr.set([p.xmin+p.pen_offset+s[0],p.ymin+s[1],p.bed_z+.45,p.xmin+p.pen_offset+s[2],p.ymin+s[3],p.bed_z+.45],i);i+=6}traceLine.geometry.dispose();traceLine.geometry=new T.BufferGeometry();traceLine.geometry.setAttribute("position",new T.BufferAttribute(arr,3));traceRef=trace;traceCount=trace.length}
+ if(traceRef!==trace||traceCount!==trace.length||trace.length===25000){const arr=new Float32Array(trace.length*6),colors=new Float32Array(trace.length*6);let i=0;for(const s of trace){arr.set([p.xmin+p.pen_offset+s[0],p.ymin+s[1],p.bed_z+.45,p.xmin+p.pen_offset+s[2],p.ymin+s[3],p.bed_z+.45],i);const c=new T.Color(s[4]===2?0xb33e3b:0x272a2d);colors.set([c.r,c.g,c.b,c.r,c.g,c.b],i);i+=6}traceLine.geometry.dispose();traceLine.geometry=new T.BufferGeometry();traceLine.geometry.setAttribute("position",new T.BufferAttribute(arr,3));traceLine.geometry.setAttribute("color",new T.BufferAttribute(colors,3));traceRef=trace;traceCount=trace.length}
  root.updateMatrixWorld(true);render()
  }
   function selectAt(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hits=ray.intersectObject(root,true).filter(h=>{let n=h.object;while(n){if(!n.visible)return false;n=n.parent}return true});clearSelection();for(const hit of hits){let o=hit.object;while(o&&!o.userData.name)o=o.parent;if(o){selected=o;outline=new T.BoxHelper(o,0x3989e7);scene.add(outline);callbacks.select(o.userData);break}}render()}
@@ -175,5 +199,13 @@ function create(host,callbacks){
  const ro=new ResizeObserver(render);ro.observe(host);global.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",render);
  return {rebuild,update,reset,render,zoom(f){zoom=Math.max(.3,Math.min(8,zoom*f));render()},visibility(b,e){visibleBase=b;visibleElectronics=e;if(baseGroup)baseGroup.visible=b;if(electronics)electronics.visible=e;clearSelection();render()},dispose(){disposed=true;ro.disconnect();renderer.dispose()}};
 }
-global.Graphion3D={defaults:D,layout,create};
+function changePlan(p,current,target,x,y){
+ if(![0,1,2].includes(current)||![1,2].includes(target)||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>p.travelX||y<0||y>p.travelY)throw Error("invalid tool change");
+ if(current===target)return [];
+ const a=p.approach_y-p.ymin,d=p.dock_y-p.ymin,dx=p.release_dx,slot=id=>(id===1?p.dock1_x:p.dock2_x)-p.xmin-p.pen_offset;
+ const q=[{pen:false},{dwell:.2}],go=(x,y,feed=600)=>q.push({x,y,feed});
+ if(current){const c=slot(current);go(c,a);go(c,d,300);q.push({attach:0},{dwell:.25});go(c-dx,d,240);go(c-dx,a,300);}
+ const t=slot(target);go(t-dx,a);go(t-dx,d,300);go(t,d,240);q.push({attach:target},{dwell:.25});go(t,a,300);go(x,y,900);q.push({changeDone:true});return q;
+}
+global.Graphion3D={defaults:D,layout,changePlan,create};
 })(window);

@@ -24,3 +24,5 @@ No planned new motors, belt, supply, MCU, GPIO expander, display, POT, SD or pen
 
 ## Ver.3 alternative
 See [donor inventory](donor-inventory.md) and [Ver.3](ver3.md). Reuse 2020 ×5 and NEMA17 ×2; aluminum table excluded. Add nine mini V wheels, eccentric adjustment hardware, two GT2 loops, four pulleys, inset board and small brackets. Do not order until actual groove/wheel fit and travel are checked.
+
+Ver.3 tool exchange: two printed pen cartridges, two passive fork docks, nominal small magnetic face pads, existing SG90. Actual magnet/pen/collar dimensions pending test; no extra actuator planned.

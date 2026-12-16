@@ -33,3 +33,5 @@ The A5 CAD and preview retain previous provisional full-travel/footprint assumpt
 [Ver.2 XY GT2](docs/ver2-xy.html) ([notes](docs/ver2-xy.md)): independent belts, fixed X motor and moving Y motor under a common rear channel, coplanar shafts, three uncut rods. Candidate for further development; other layouts preserved.
 
 [Ver.3 V-Slot](docs/ver3.html) ([layout notes](docs/ver3.md)) uses uncut donor 2020 extrusions, V-wheels and an inset board. See [corrected donor parts list](docs/donor-inventory.md); older model dimensions are historical assumptions.
+
+Ver.3 now includes [two-pen passive tool change](docs/ver3-toolchange.md), T1/T2 M6 and a [two-color demo](examples/gcode/two-pen.nc). Simulated only; no real tool-changing firmware yet.
