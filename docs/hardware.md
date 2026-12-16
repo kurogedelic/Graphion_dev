@@ -1,0 +1,7 @@
+# Electronics
+Initial: Woodpecker controls XY; USB host streams G-code. Board silkscreen reportedly GRBL 0.9; installed firmware, MCU, pinout and supply limits must be verified before changes. Save $$, $I and startup messages. GRBL 1.1 target.
+
+Power: use existing CNC DC supply after verifying voltage and board limits; separate existing TDK RWS 5 V for servo/logic during bench testing. Common DC signal ground, no paralleling supply positives. Enclose mains terminals, earth exposed metal as applicable. Avoid live wiring. Final external supply and compact 5 V buck only if needed.
+Two NEMA17 / existing A4988 or on-board drivers; identify actual driver topology before connecting. Verify current limit against motor/driver ratings. Do not unplug energized motors. ESE22MH4XDK X/Y home switches or donor switches; verify polarity and wiring.
+SG90 via auxiliary MCU, separate regulated 5 V supply, local bulk capacitance. Use verified logic-level spindle signal as trigger, NOT motor-power output directly. ESP32-C3 RX not 5 V tolerant. Level-shift UART, check USB/UART contention, use one host sender at a time.
+ESP32-C3: future local Wi-Fi sender and tool-change macro coordinator. Mega2560 Pro: optional UI/servo controller. Neither needed for first XY test. Grbl M3/M5 spindle states map to pen down/up via auxiliary logic; dwell after movement. Fail-safe pen-up on reset to be designed. Solenoid: verify voltage, driver topology, flyback protection, duty rating; deferred.
