@@ -29,3 +29,5 @@ The A5 CAD and preview retain previous provisional full-travel/footprint assumpt
 [Ver.2 GT2 X-only alternative](docs/ver2-gt2.html) ([layout notes](docs/ver2-gt2.md)) is also selectable; no decision to replace the screw drive yet.
 
 [CoreXY layout study](docs/corexy.html) ([notes](docs/corexy.md)): both NEMA17 motors recessed under the deck, two belt planes and coplanar guide axes; compare against both Ver.2 variants. No mechanical decision frozen.
+
+[Ver.2 XY GT2](docs/ver2-xy.html) ([notes](docs/ver2-xy.md)): independent belts, fixed X motor and moving Y motor under a common rear channel, coplanar shafts, three uncut rods. Candidate for further development; other layouts preserved.
