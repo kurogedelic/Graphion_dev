@@ -38,3 +38,6 @@ Ver.3 now includes [two-pen passive tool change](docs/ver3-toolchange.md), T1/T2
 
 ## Physical prototype MVP #1
 [Build baseline and acceptance gates](docs/mvp-1.md): right-side two-pen dock, inset bed, 200 ×140 mm drawing area, 36 mm X reserve. New proposal; existing Ver.3 visualization still shows earlier rear dock and is not fabrication CAD.
+
+## First donor-only test — MVP #0
+[Zero-purchase prototype steps and gates](docs/mvp-0.md): existing Ø8 guides, lead screws, 2020 frame, manual pen then SG90. Aluminum table excluded. No tool exchange or belt purchases. See [10 mm dry jog](examples/gcode/mvp0-jog10.nc) and [100 mm dry square](examples/gcode/mvp0-square100.nc); use only after verified travel and safety checks.
