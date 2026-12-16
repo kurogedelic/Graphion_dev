@@ -207,5 +207,5 @@ function changePlan(p,current,target,x,y){
  if(current){const c=slot(current);go(c,a);go(c,d,300);q.push({attach:0},{dwell:.25});go(c-dx,d,240);go(c-dx,a,300);}
  const t=slot(target);go(t-dx,a);go(t-dx,d,300);go(t,d,240);q.push({attach:target},{dwell:.25});go(t,a,300);go(x,y,900);q.push({changeDone:true});return q;
 }
-global.Graphion3D={defaults:D,layout,changePlan,create};
+global.Graphion3D={apiVersion:3,defaults:D,layout,changePlan,create};
 })(window);
