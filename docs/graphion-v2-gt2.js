@@ -5,8 +5,8 @@ const D=Object.freeze({"rod_d":10,"bearing_od":19,"bearing_len":29,"rod_x":360,"
 function layout(p){
  const q={...D,...p};
  q.x_y0=20;q.paper_y=q.x_y0+24;q.track_y=q.paper_y+q.paper_h+22;
- q.belt_y=q.track_y+22;q.belt_pitch=2;q.belt_teeth=20;q.belt_width=6;q.belt_thickness=1.5;q.pitch_r=q.belt_pitch*q.belt_teeth/(2*Math.PI);
- q.drive_x=q.motor_face/2+2;q.idler_x=q.rod_x-16;q.motor_face_z=q.axis_z+12;
+ q.belt_y=q.track_y+32;q.belt_pitch=2;q.belt_teeth=20;q.belt_width=6;q.belt_thickness=1.5;q.pitch_r=q.belt_pitch*q.belt_teeth/(2*Math.PI);
+ q.drive_x=q.motor_face/2+2;q.idler_x=q.rod_x-16;q.motor_face_z=q.axis_z-12;
  q.clamp_r=q.bearing_od/2+q.clamp_wall;q.x_bearing_spacing=q.bearing_len+6;q.x_plate_w=q.x_bearing_spacing+q.bearing_len+10;
  q.xmin=Math.max(q.end_support+q.x_plate_w/2+2,q.drive_x+18);
  q.xmax=Math.min(q.rod_x-q.end_support-q.x_plate_w/2-2,q.idler_x-18);
@@ -14,8 +14,8 @@ function layout(p){
  q.track_top=q.axis_z-q.roller_od/2;q.belt_length=2*(q.idler_x-q.drive_x)+2*Math.PI*q.pitch_r;
  q.base_x0=-8;q.base_x1=q.rod_x+8;q.base_y0=0;q.base_y1=q.belt_y+q.motor_face/2+8;
  q.base_w=q.base_x1-q.base_x0;q.base_l=q.base_y1;
- q.motor_top=q.motor_face_z+q.motor_body;
- if(!Object.values(q).every(Number.isFinite)||q.travelX<200||q.rod_d<=0||q.bearing_od<=q.rod_d||q.bearing_len<15||q.motor_body<15||q.motor_body>75||q.bed_z>=q.axis_z-q.clamp_r-1||q.track_top<=q.base_t+2||q.motor_face_z-24.5<=q.base_t)throw Error("invalid geometry or A5 X travel");
+ q.motor_top=q.motor_face_z;q.motor_bottom=q.motor_face_z-q.motor_body;q.pocket_bottom=q.motor_bottom-4;q.pocket_x0=q.drive_x-24;q.pocket_x1=q.drive_x+24;q.pocket_y0=q.belt_y-27;q.pocket_y1=q.belt_y+27;
+ if(!Object.values(q).every(Number.isFinite)||q.travelX<200||q.rod_d<=0||q.bearing_od<=q.rod_d||q.bearing_len<15||q.motor_body<15||q.motor_body>75||q.bed_z>=q.axis_z-q.clamp_r-1||q.track_top<=q.base_t+2||q.motor_face_z+24.5<q.axis_z+4.8||q.motor_face_z+2>=q.axis_z-9.35||q.pocket_x0<=q.base_x0||q.pocket_x1>=q.base_x1||q.pocket_y0<=q.base_y0||q.pocket_y1>=q.base_y1)throw Error("invalid geometry or A5 X travel");
  return q;
 }
 function create(host,callbacks){
@@ -33,7 +33,7 @@ function create(host,callbacks){
  function box(parent,x,y,z,w,l,h,mat){return mesh(parent,new T.BoxGeometry(w,l,h),mat,x,y,z)}
  function cyl(parent,x,y,z,d,l,axis,mat){const m=mesh(parent,new T.CylinderGeometry(d/2,d/2,l,32),mat,x,y,z);if(axis==="x")m.rotation.z=-Math.PI/2;if(axis==="z")m.rotation.x=Math.PI/2;return m}
  function ring(parent,x,y,z,od,id,len,axis,mat){const shape=new T.Shape();shape.absarc(0,0,od/2,0,Math.PI*2,false);const hole=new T.Path();hole.absarc(0,0,id/2,0,Math.PI*2,true);shape.holes.push(hole);const g=new T.ExtrudeGeometry(shape,{depth:len,bevelEnabled:false,curveSegments:16});g.translate(0,0,-len/2);const m=mesh(parent,g,mat,x,y,z);if(axis==="x")m.rotation.y=Math.PI/2;if(axis==="y")m.rotation.x=-Math.PI/2;return m}
- function motor(parent,x,y,z,axis){const g=group(parent,"nema",p.motor_face+" × "+p.motor_face+" × "+p.motor_body+" mm · Ø"+p.motor_shaft+" shaft");g.position.set(x,y,z);if(axis==="y")g.rotation.z=Math.PI/2;if(axis==="down")g.rotation.y=Math.PI/2;
+ function motor(parent,x,y,z,axis){const g=group(parent,"nema",p.motor_face+" × "+p.motor_face+" × "+p.motor_body+" mm · Ø"+p.motor_shaft+" shaft");g.position.set(x,y,z);if(axis==="y")g.rotation.z=Math.PI/2;if(axis==="down")g.rotation.y=Math.PI/2;if(axis==="up")g.rotation.set(0,-Math.PI/2,Math.PI,"ZYX");
  const w=p.motor_face,L=p.motor_body,e=Math.min(7,L/4);box(g,-L/2,0,0,L-2*e,w-1.5,w-1.5,"motor");for(const a of [-L+e/2,-e/2]){box(g,a,0,0,e,w,w,"metal");for(const yy of [-p.motor_pitch/2,p.motor_pitch/2])for(const zz of [-p.motor_pitch/2,p.motor_pitch/2])cyl(g,a+e/2+.1,yy,zz,3,.3,"x","black")}
  cyl(g,1,0,0,p.motor_boss,2,"x","metal");cyl(g,12.75,0,0,p.motor_shaft,23.5,"x","metal");box(g,-L+7,-w/2-2,0,10,4,9,"black");return g}
  function coupler(parent,x,y,z,axis){const g=group(parent,"coupler","Ø19 × 24 mm · provisional");cyl(g,x,y,z,19,24,axis,"metal");for(let i=-8;i<=8;i+=4)cyl(g,x+(axis==="x"?i:0),y+(axis==="y"?i:0),z,19.2,.7,axis,"black")}
@@ -46,7 +46,15 @@ function create(host,callbacks){
  function rebuild(params){
  const next=layout(params);clearSelection();if(root)disposeObject(root);p=next;root=group(scene);
  baseGroup=group(root,"base",p.base_w+" × "+p.base_l+" × "+p.base_t+" mm");
- box(baseGroup,(p.base_x0+p.base_x1)/2,(p.base_y0+p.base_y1)/2,p.base_t/2,p.base_w,p.base_l,p.base_t,"base");
+ // The original deck datum stays Z0; a local motor pocket extends underneath it.
+ const deck=(x0,x1,y0,y1)=>box(baseGroup,(x0+x1)/2,(y0+y1)/2,p.base_t/2,x1-x0,y1-y0,p.base_t,"base");
+ deck(p.base_x0,p.pocket_x0,p.base_y0,p.base_y1);deck(p.pocket_x1,p.base_x1,p.base_y0,p.base_y1);
+ deck(p.pocket_x0,p.pocket_x1,p.base_y0,p.pocket_y0);deck(p.pocket_x0,p.pocket_x1,p.pocket_y1,p.base_y1);
+ const pocket=group(baseGroup,"motorPocket",(p.pocket_x1-p.pocket_x0+4)+" × "+(p.pocket_y1-p.pocket_y0+4)+" mm · bottom Z"+p.pocket_bottom+" mm");
+ const floor=p.pocket_bottom+3, wallH=-floor;
+ box(pocket,p.drive_x,p.belt_y,p.pocket_bottom+1.5,p.pocket_x1-p.pocket_x0+4,p.pocket_y1-p.pocket_y0+4,3,"base");
+ for(const xx of [p.pocket_x0-1,p.pocket_x1+1])box(pocket,xx,p.belt_y,floor+wallH/2,2,p.pocket_y1-p.pocket_y0+4,wallH,"base");
+ for(const yy of [p.pocket_y0-1,p.pocket_y1+1])box(pocket,p.drive_x,yy,floor+wallH/2,p.pocket_x1-p.pocket_x0,2,wallH,"base");
  const bed=group(root,"bed",(p.paper_w+2*p.bed_margin)+" × "+(p.paper_h+2*p.bed_margin)+" mm");
  box(bed,p.paper_x+p.paper_w/2,p.paper_y+p.paper_h/2,p.bed_z-p.bed_t/2,p.paper_w+2*p.bed_margin,p.paper_h+2*p.bed_margin,p.bed_t,"bed");
  for(const xx of [p.paper_x-5,p.paper_x+p.paper_w/2,p.paper_x+p.paper_w+5])box(bed,xx,p.paper_y+p.paper_h/2,(p.bed_z-p.bed_t+p.base_t)/2,10,p.paper_h+2*p.bed_margin,p.bed_z-p.bed_t-p.base_t,"pla");
@@ -58,17 +66,20 @@ function create(host,callbacks){
   box(block,xx,p.x_y0,(p.axis_z-p.rod_d/2+p.base_t)/2,p.end_support,24,p.axis_z-p.rod_d/2-p.base_t,"pla");
   ring(block,xx,p.x_y0,p.axis_z,p.rod_d+8,p.rod_d,p.end_support,"x","pla")
  }
- const mount=group(root,"motorSupport","Nominal plate and spacers");
- ring(mount,p.drive_x,p.belt_y,p.motor_face_z-2,42,24,4,"z","pla");
- for(const dy of [-19,19]){box(mount,p.drive_x,p.belt_y+dy,(p.motor_face_z-4+p.base_t)/2,20,5,p.motor_face_z-4-p.base_t,"pla");box(mount,p.drive_x,p.belt_y+dy,p.motor_face_z-2,42,5,4,"pla")}
- motor(root,p.drive_x,p.belt_y,p.motor_face_z,"down");
+ const mount=group(root,"motorSupport","2 mm plate · motor face Z"+p.motor_face_z+" mm");
+ // Plate with boss and four mounting holes; pulley hub remains above plate.
+ const plate=new T.Shape();plate.moveTo(-26,-23);plate.lineTo(26,-23);plate.lineTo(26,23);plate.lineTo(-26,23);plate.closePath();
+ for(const [xx,yy,r] of [[0,0,12],...[-1,1].flatMap(a=>[-1,1].map(b=>[a*p.motor_pitch/2,b*p.motor_pitch/2,1.7]))]){const hole=new T.Path();hole.absarc(xx,yy,r,0,Math.PI*2,true);plate.holes.push(hole)}
+ mesh(mount,new T.ExtrudeGeometry(plate,{depth:2,bevelEnabled:false}),"pla",p.drive_x,p.belt_y,p.motor_face_z);
+ for(const dx of [-25,25])box(mount,p.drive_x+dx,p.belt_y,(p.motor_face_z+p.base_t)/2,2,46,p.motor_face_z-p.base_t,"pla");
+ motor(root,p.drive_x,p.belt_y,p.motor_face_z,"up");
  function pulley(name,xx,driven){
   const g=group(root,name,"GT2 · 20T · 6 mm belt · "+(driven?"Ø5 bore":"bearing bore nominal"));g.position.set(xx,p.belt_y,p.axis_z);
   const rotor=group(g);const bore=5,r=p.pitch_r;
   ring(rotor,0,0,0,2*r-1,bore,7,"z","metal");
   for(let i=0;i<20;i++){const a=i*Math.PI/10;const tooth=box(rotor,(r-.5)*Math.cos(a),(r-.5)*Math.sin(a),0,1,1,6,"metal");tooth.rotation.z=a}
   for(const z of [-4.2,4.2])ring(rotor,0,0,z,16,bore,1.2,"z","metal");
-  if(driven)ring(rotor,0,0,7.1,12,5,4.5,"z","metal");
+  if(driven)ring(rotor,0,0,-7.1,12,5,4.5,"z","metal");
   else cyl(g,0,0,-5,5,28,"z","metal");
   return rotor;
  }
@@ -103,7 +114,7 @@ function create(host,callbacks){
  electronics=group(root); // intentionally no PCB, Y motor, Y guide or pen.
  root.updateMatrixWorld(true);baseGroup.visible=visibleBase;reset(view);return p;
  }
- function reset(which="iso"){view=which;center.set((p.base_x0+p.base_x1)/2,(p.base_y0+p.base_y1)/2,p.motor_top/3);zoom=1;if(which==="iso"){theta=-.72;phi=.87}else if(which==="front"){theta=Math.PI/2;phi=Math.PI/2}else if(which==="side"){theta=0;phi=Math.PI/2}else{theta=-Math.PI/2;phi=.00001}render()}
+ function reset(which="iso"){view=which;center.set((p.base_x0+p.base_x1)/2,(p.base_y0+p.base_y1)/2,(p.pocket_bottom+p.axis_z+16)/2);zoom=1;if(which==="iso"){theta=-.72;phi=.87}else if(which==="front"){theta=Math.PI/2;phi=Math.PI/2}else if(which==="side"){theta=0;phi=Math.PI/2}else{theta=-Math.PI/2;phi=.00001}render()}
  function render(){if(disposed||!p||host.hidden)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const fit=Math.max(p.base_w,p.base_l)*.72/zoom,a=w/h;camera.left=-fit*Math.max(a,1);camera.right=-camera.left;camera.top=fit*Math.max(1/a,1);camera.bottom=-camera.top;camera.up.set(0,0,1);if(phi<.001)camera.up.set(0,-1,0);camera.position.copy(center).add(v(Math.cos(theta)*Math.sin(phi),Math.sin(theta)*Math.sin(phi),Math.cos(phi)).multiplyScalar(1000));camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld();if(outline&&selected)outline.update();renderer.render(scene,camera)}
  function update(x,y,down,trace){if(!p)return;xCar.position.x=p.xmin+x;const angle=x/p.pitch_r;if(drivePulley)drivePulley.rotation.z=angle;if(idlerPulley)idlerPulley.rotation.z=angle;root.updateMatrixWorld(true);render()}
  function selectAt(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hits=ray.intersectObject(root,true).filter(h=>{let n=h.object;while(n){if(!n.visible)return false;n=n.parent}return true});clearSelection();for(const hit of hits){let o=hit.object;while(o&&!o.userData.name)o=o.parent;if(o){selected=o;outline=new T.BoxHelper(o,0x3989e7);scene.add(outline);callbacks.select(o.userData);break}}render()}
